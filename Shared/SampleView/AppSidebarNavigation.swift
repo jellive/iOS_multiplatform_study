@@ -8,39 +8,56 @@
 import SwiftUI
 
 struct AppSidebarNavigation: View {
-    enum NavigationItem {
+    enum NavigationItem: Hashable, CaseIterable {
         case menu
         case favorites
-    }
-    
-    @State private var selection: Set<NavigationItem> = [.menu]
-    
-    var sidebar: some View {
-        List(selection: $selection) {
-            NavigationLink(destination: View1()) {
-                Label("Menu", systemImage: "list.bullet")
+
+        var title: String {
+            switch self {
+            case .menu: return "Menu"
+            case .favorites: return "Favorites"
             }
-            .accessibility(label: Text("Menu"))
-            .tag(NavigationItem.menu)
-            
-            NavigationLink(destination: View2()) {
-                Label("Favorites", systemImage: "heart")
-            }
-            .accessibility(label: Text("Favorites"))
-            .tag(NavigationItem.favorites)
         }
-        .listStyle(SidebarListStyle())
+
+        var icon: String {
+            switch self {
+            case .menu: return "list.bullet"
+            case .favorites: return "heart"
+            }
+        }
+
+        @ViewBuilder
+        var destination: some View {
+            switch self {
+            case .menu: View1()
+            case .favorites: View2()
+            }
+        }
     }
-    
+
+    @State private var selection: NavigationItem? = .menu
+
     var body: some View {
-        NavigationView {
-            sidebar
+        NavigationSplitView {
+            List(NavigationItem.allCases, id: \.self, selection: $selection) { item in
+                NavigationLink(value: item) {
+                    Label(item.title, systemImage: item.icon)
+                }
+                .accessibilityLabel(item.title)
+            }
+            .listStyle(.sidebar)
+            .navigationTitle("Navigation")
+        } detail: {
+            if let selection {
+                selection.destination
+            } else {
+                Text("Select an item")
+                    .foregroundStyle(.secondary)
+            }
         }
     }
 }
 
-struct AppSidebarNavigation_Previews: PreviewProvider {
-    static var previews: some View {
-        AppSidebarNavigation()
-    }
+#Preview {
+    AppSidebarNavigation()
 }

@@ -9,22 +9,23 @@ import SwiftUI
 
 @main // Entry point.
 struct test_multiplatformApp: App {
-    
+
     @Environment(\.scenePhase) private var scenePhase
-    
+
     var body: some Scene {
         WindowGroup {
             ContentView()
-        }.onChange(of: scenePhase) { phase in
-            switch scenePhase {
+        }
+        .onChange(of: scenePhase) { oldPhase, newPhase in
+            switch newPhase {
             case .active:
-                print("active")
+                print("App became active")
             case .background:
-                print("background")
+                print("App moved to background")
             case .inactive:
-                print("inactive")
-            default:
-                print("default")
+                print("App became inactive")
+            @unknown default:
+                print("Unknown scene phase")
             }
         }
     }
